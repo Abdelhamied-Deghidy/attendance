@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام حضور الطلاب</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1b2433;--y1:#2563eb;--y2:#16a34a;--y3:#ea580c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:780px;margin:auto;padding:12px}
+nav,#bar{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+nav button,#bar button,.chip{flex:1;padding:9px 6px;border:0;border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer;white-space:nowrap}
+nav button.on,#bar button.on,.btn{background:var(--y1);color:#fff}
+.btn{padding:10px;border:0;border-radius:8px;font:inherit;cursor:pointer;width:100%;margin-top:6px}
+.box{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px}
+input,select{width:100%;padding:10px;font:inherit;border:1px solid #8886;border-radius:8px;background:var(--card);color:var(--tx);margin:3px 0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#id{font-size:26px;text-align:center}
+.res{border-radius:12px;padding:14px;margin-top:8px;color:#fff;font-size:18px}
+.res.y1{background:var(--y1)}.res.y2{background:var(--y2)}.res.y3{background:var(--y3)}.res.warn{background:#b91c1c}.res.dup{background:#6b7280}
+.fee{display:inline-block;padding:3px 10px;border-radius:20px;font-size:14px;background:#fff;border:1px solid #8884}
+.fee.ok{color:#15803d}.fee.bad{color:#b91c1c}
+.mini{border:0;border-radius:6px;background:var(--y1);color:#fff;padding:4px 8px;margin-right:4px;font:inherit;font-size:13px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #8883;border-radius:6px;flex-wrap:wrap}
+.row.y1{border-right:5px solid var(--y1)}.row.y2{border-right:5px solid var(--y2)}.row.y3{border-right:5px solid var(--y3)}
+.tag{background:#b91c1c;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
+a.wa{background:#25d366;color:#fff;padding:5px 10px;border-radius:8px;text-decoration:none}
+.hide{display:none}small{opacity:.75}
+</style>
+</head>
+<body>
+<main>
+<h2>🎓 نظام حضور الطلاب</h2>
+<nav id="nav">
+  <button data-t="in" class="on">✔ حضور</button><button data-t="st">💰 الطلاب</button><button data-t="ad">➕ طالب</button>
+  <button data-t="gr">📝 درجات</button><button data-t="ab">🚫 غياب</button><button data-t="pa">👪 ولي أمر</button>
+</nav>
+<div id="bar">
+  <button data-y="" class="on">الكل</button><button data-y="1">أولى</button><button data-y="2">تانية</button><button data-y="3">تالتة</button>
+</div>
+<div class="box" id="pinBox"><input id="pin" type="password" placeholder="كلمة سر الإدارة" autocomplete="off"></div>
+
+<section id="in">
+  <div class="box"><input id="id" inputmode="numeric" placeholder="ID الطالب ثم Enter" autofocus><div id="out"></div></div>
+  <div class="box"><b>آخر التسجيلات</b><div id="recent"></div></div>
+</section>
+
+<section id="st" class="hide"><div class="box"><input id="q" placeholder="بحث بالاسم أو الـ ID"><div id="stOut"></div></div></section>
+
+<section id="ad" class="hide"><div class="box">
+  <select id="ay"><option value="1">سنة أولى</option><option value="2">سنة تانية</option><option value="3">سنة تالتة</option></select>
+  <p id="nx"></p>
+  <input id="an" placeholder="الاسم الثلاثي"><input id="ap" inputmode="tel" placeholder="رقم ولي الأمر">
+  <label><input type="checkbox" id="apd" style="width:auto"> دفع مصروفات الشهر الحالي</label>
+  <button class="btn" id="addb">إضافة الطالب</button><p id="am"></p>
+</div></section>
+
+<section id="gr" class="hide">
+  <div class="box">
+    <select id="gy"><option value="1">سنة أولى</option><option value="2">سنة تانية</option><option value="3">سنة تالتة</option></select>
+    <div id="chips" style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"></div>
+    <div class="g"><input id="eno" type="number" placeholder="رقم الاختبار"><select id="etype"><option>امتحان</option><option>كويز</option><option>واجب</option></select>
+    <input id="edate" type="date"><input id="emax" type="number" placeholder="الدرجة العظمى"></div>
+    <div class="g"><input id="gid" inputmode="numeric" placeholder="ID الطالب"><input id="gsc" type="number" step="0.25" placeholder="الدرجة ثم Enter"></div>
+    <div id="glog"></div>
+  </div>
+  <div class="box"><button class="btn" id="resb">عرض النتائج + إرسال واتساب (للاختبار المحدد)</button><div id="res"></div></div>
+</section>
+
+<section id="ab" class="hide">
+  <div class="box"><input type="date" id="date"><button class="btn" id="load">عرض الغائبين</button></div>
+  <div class="box" id="abOut">—</div>
+</section>
+
+<section id="pa" class="hide"><div class="box">
+  <input id="pid" inputmode="numeric" placeholder="ID الطالب"><input id="pph" inputmode="tel" placeholder="رقم ولي الأمر">
+  <button class="btn" id="go">استعلام</button></div><div id="paOut"></div></section>
+</main>
+
+<script>
+const API = 'PASTE_YOUR_WEB_APP_URL_HERE';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const call = q => fetch(API + '?' + new URLSearchParams(q)).then(r => r.json()).catch(() => ({status: 'error', msg: 'تعذر الاتصال بالخادم'}));
+const pin = () => $('pin').value;
+const COL = ['#fde2e2', '#fff0c2', '#d9f2d9', '#d6e9ff', '#ead9ff', '#ffe0cc'];
+const wa = p => p.startsWith('0') ? '20' + p.slice(1) : p;
+const waLink = (p, m) => p ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wa(p)}?text=${encodeURIComponent(m)}">واتساب</a>` : '<small>لا رقم</small>';
+const today = () => new Date().toLocaleDateString('en-CA');
+let Y = '', T = 'in';
+$('pin').value = localStorage.getItem('pin') || '';
+$('pin').onchange = () => localStorage.setItem('pin', pin());
+$('date').value = $('edate').value = today();
+
+function beep() {
+  const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+  o.type = 'square'; o.frequency.value = 330; o.connect(g); g.connect(c.destination);
+  g.gain.setValueAtTime(.2, c.currentTime); o.start(); o.stop(c.currentTime + .5);
+}
+// خانة المصروفات + أزرار الدفع
+const fa = (s, p) => `<span id="${p}${s.id}"><span class="fee ${s.owed ? 'bad' : 'ok'}">💰 ${esc(s.fees)}</span>` +
+  (s.owed ? `<button class="mini" onclick="pay('${s.id}',1,'${p}')">دفع شهر</button>` + (s.owed > 1 ? `<button class="mini" onclick="pay('${s.id}','all','${p}')">سدّد الكل</button>` : '') : '') + '</span>';
+async function pay(id, n, p) {
+  const r = await call({a: 'pay', id, n, pin: pin()});
+  if (r.status !== 'ok') { alert(r.msg || 'فشل التسجيل'); return; }
+  $(p + id).outerHTML = fa(r.student, p);
+}
+
+// التبويبات وفلتر السنة
+function tab(t) {
+  T = t;
+  ['in', 'st', 'ad', 'gr', 'ab', 'pa'].forEach(x => $(x).classList.toggle('hide', x !== t));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ['bar', 'pinBox'].forEach(x => $(x).classList.toggle('hide', t === 'pa' && x === 'bar'));
+  if (Y) { $('ay').value = Y; $('gy').value = Y; }
+  if (t === 'st') loadSt(); if (t === 'ad') nid(); if (t === 'gr') loadEx();
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => tab(b.dataset.t));
+document.querySelectorAll('#bar button').forEach(b => b.onclick = () => {
+  Y = b.dataset.y; document.querySelectorAll('#bar button').forEach(x => x.classList.toggle('on', x === b)); tab(T);
+});
+if (location.hash === '#parent') { ['nav', 'bar', 'pinBox'].forEach(x => $(x).classList.add('hide')); tab('pa'); $('bar').classList.add('hide'); }
+
+// تسجيل الحضور
+$('id').addEventListener('keydown', async e => {
+  if (e.key !== 'Enter') return;
+  const id = $('id').value.trim(); if (!id) return;
+  $('id').value = ''; $('out').innerHTML = '<div class="res dup">جاري التسجيل...</div>';
+  const r = await call({a: 'checkin', id, pin: pin()});
+  if (r.status === 'error') { beep(); $('out').innerHTML = `<div class="res warn">⚠️ ${esc(r.msg)}</div>`; return; }
+  if (r.status === 'unknown') { beep(); $('out').innerHTML = `<div class="res warn">⚠️ الكود ${esc(id)} غير مسجل</div>`; return; }
+  const s = r.student, dup = r.status === 'dup';
+  $('out').innerHTML = `<div class="res ${dup ? 'dup' : 'y' + s.id[0]}"><b>${dup ? '⚠️ مسجل بالفعل' : '✅'} ${esc(s.name)}</b><br>${esc(s.year)} · ID ${esc(s.id)} · ${dup ? 'الساعة' : 'حاضر'} ${esc(r.time)}<br><br>${fa(s, 'c_')}</div>`;
+  if (!dup) {
+    $('recent').insertAdjacentHTML('afterbegin', `<div class="row y${s.id[0]}"><span>${esc(s.name)}</span><small>${esc(r.time)}</small></div>`);
+    if ($('recent').children.length > 10) $('recent').lastChild.remove();
+  }
+  $('id').focus();
+});
+
+// قائمة الطلاب
+let ST = [];
+async function loadSt() {
+  $('stOut').textContent = 'جاري التحميل...';
+  const r = await call({a: 'students', year: Y, pin: pin()});
+  if (r.status !== 'ok') { $('stOut').textContent = '⚠️ ' + r.msg; return; }
+  ST = r.list; drawSt();
+}
+function drawSt() {
+  const q = $('q').value.trim();
+  $('stOut').innerHTML = ST.filter(s => !q || s.id.includes(q) || s.name.includes(q)).map(s =>
+    `<div class="row y${s.id[0]}"><span><b>${esc(s.name)}</b><br><small>${s.id} · ${esc(s.year)} · منذ ${esc(s.reg)}<br>📝 ${s.exams}/${s.examsTotal} اختبار · ✔ ${s.att}/${s.sessions} حصة</small></span>${fa(s, 'l_')}</div>`).join('') || 'لا يوجد طلاب';
+}
+$('q').oninput = drawSt;
+
+// إضافة طالب
+async function nid() {
+  const r = await call({a: 'nextId', year: $('ay').value, pin: pin()});
+  $('nx').textContent = r.status === 'ok' ? `آخر ID: ${r.last || 'لا يوجد'} ← الجديد: ${r.next}` : '⚠️ ' + r.msg;
+}
+$('ay').onchange = nid;
+$('addb').onclick = async () => {
+  const r = await call({a: 'addStudent', year: $('ay').value, name: $('an').value, phone: $('ap').value, paid: $('apd').checked ? 1 : 0, pin: pin()});
+  $('am').textContent = r.status === 'ok' ? `✅ تمت إضافة ${r.name} بالـ ID ${r.id}` : '⚠️ ' + r.msg;
+  if (r.status === 'ok') { $('an').value = $('ap').value = ''; nid(); }
+};
+
+// الدرجات
+let EX = [];
+async function loadEx() {
+  const r = await call({a: 'examList', year: $('gy').value, pin: pin()}); if (r.status !== 'ok') return;
+  EX = r.list;
+  $('chips').innerHTML = EX.map(e => `<button class="chip" style="background:${COL[e.no % 6]};color:#222" onclick="pickEx(${e.no})">${esc(e.type)} ${e.no} <small>(${e.n})</small></button>`).join('');
+  if (!$('eno').value) $('eno').value = EX.length ? Math.max(...EX.map(e => e.no)) + 1 : 1;
+}
+function pickEx(no) { const e = EX.find(x => x.no === no); $('eno').value = no; $('etype').value = e.type; $('edate').value = e.date; $('emax').value = e.max; }
+$('gy').onchange = () => { $('eno').value = ''; loadEx(); };
+$('gid').addEventListener('keydown', e => { if (e.key === 'Enter') $('gsc').focus(); });
+$('gsc').addEventListener('keydown', async e => {
+  if (e.key !== 'Enter') return;
+  const id = $('gid').value.trim(), sc = $('gsc').value; if (!id || sc === '') return;
+  const r = await call({a: 'saveGrade', id, score: sc, no: $('eno').value, type: $('etype').value, date: $('edate').value, max: $('emax').value, pin: pin()});
+  const c = COL[$('eno').value % 6];
+  if (r.status === 'ok') $('glog').insertAdjacentHTML('afterbegin', `<div class="row" style="background:${c};color:#222"><span>${esc(r.name)} <small>${esc(id)}</small></span><b>${esc(sc)}/${esc($('emax').value)} · ${r.pct}%${r.updated ? ' (تعديل)' : ''}</b></div>`);
+  else { beep(); $('glog').insertAdjacentHTML('afterbegin', `<div class="row"><span class="tag">⚠️ ${esc(r.msg)}</span><small>${esc(id)}</small></div>`); }
+  $('gid').value = $('gsc').value = ''; $('gid').focus();
+});
+$('resb').onclick = async () => {
+  const r = await call({a: 'examResults', year: $('gy').value, no: $('eno').value, pin: pin()});
+  if (r.status !== 'ok') { $('res').textContent = '⚠️ ' + r.msg; return; }
+  const e = r.exam, c = COL[e.no % 6];
+  $('res').innerHTML = `<p><b>${esc(e.type)} ${e.no}</b> · ${esc(e.date)} · من ${e.max} · حضر ${r.rows.filter(x => x.score !== null).length}/${r.rows.length}</p>` +
+    r.rows.map(s => {
+      const m = `نتيجة الطالب/ة ${s.name} في ${e.type} رقم ${e.no} بتاريخ ${e.date}: ${s.score} من ${e.max} (${s.pct}%)`;
+      return `<div class="row" style="background:${c};color:#222"><span>${esc(s.name)}</span>` + (s.score === null ? '<small>لم يحضر</small>' : `<b>${s.score}/${e.max} · ${s.pct}%</b>${waLink(s.phone, m)}`) + '</div>';
+    }).join('');
+};
+
+// الغياب
+$('load').onclick = async () => {
+  $('abOut').textContent = 'جاري التحميل...';
+  const r = await call({a: 'absent', date: $('date').value, pin: pin()});
+  if (r.status === 'error') { $('abOut').textContent = '⚠️ ' + r.msg; return; }
+  if (!r.held) { $('abOut').textContent = 'لا يوجد تسجيل حضور في هذا التاريخ.'; return; }
+  const list = r.absent.filter(s => !Y || s.id[0] === Y);
+  $('abOut').innerHTML = `<p>غياب: <b>${list.length}</b></p>` + list.map(s => {
+    const m = `ولي أمر الطالب/ة ${s.name} (${s.year})، نفيدكم بأن الطالب تغيّب عن الحصة بتاريخ ${r.date}.`;
+    return `<div class="row y${s.id[0]}"><span>${esc(s.name)} <small>${esc(s.id)}</small> ${s.twice ? '<span class="tag">غياب متتالي</span>' : ''}</span>${waLink(s.phone, m)}</div>`;
+  }).join('');
+};
+
+// بوابة ولي الأمر
+$('go').onclick = async () => {
+  $('paOut').innerHTML = '<div class="box">جاري الاستعلام...</div>';
+  const r = await call({a: 'portal', id: $('pid').value, phone: $('pph').value});
+  if (r.status !== 'ok') { $('paOut').innerHTML = '<div class="box">❌ البيانات غير صحيحة</div>'; return; }
+  const ds = a => a.length ? a.map(esc).join('، ') : 'لا يوجد';
+  $('paOut').innerHTML = `<div class="box"><h3>${esc(r.name)} <small>${esc(r.year)}</small></h3>
+    <p><span class="fee ${r.owed ? 'bad' : 'ok'}">💰 ${esc(r.fees)}</span></p>
+    <p>الحضور: <b>${r.present.length}</b> من ${r.sessions} حصة<br>أيام الغياب: ${ds(r.absent)}</p>
+    <p>الاختبارات: حضر <b>${r.exams}</b> من ${r.examsTotal}</p></div>
+    <div class="box"><b>آخر الدرجات</b>${r.grades.map(g => `<div class="row" style="background:${COL[g.no % 6]};color:#222"><span>${esc(g.type)} ${g.no} <small>${esc(g.date)}</small></span><b>${g.score}/${g.max} · ${Math.round(g.score / g.max * 1000) / 10}%</b></div>`).join('') || '<p>لا توجد درجات</p>'}
+    ${r.avg !== null ? `<p>المتوسط العام: <b>${r.avg}%</b></p>` : ''}</div>`;
+};
+</script>
+</body>
+</html>
