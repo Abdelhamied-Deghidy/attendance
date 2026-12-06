@@ -5,230 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نظام حضور الطلاب</title>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--tx:#1b2433;--y1:#2563eb;--y2:#16a34a;--y3:#ea580c;--c:var(--y1)}
-body[data-y="2"]{--c:var(--y2)}body[data-y="3"]{--c:var(--y3)}
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx)}
-main{max-width:780px;margin:auto;padding:12px}
-nav,#bar{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
-nav button,#bar button,.chip{flex:1;padding:9px 6px;border:0;border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer;white-space:nowrap}
-#bar button{font-weight:bold}
-#bar button[data-y="1"].on{background:var(--y1);color:#fff}#bar button[data-y="2"].on{background:var(--y2);color:#fff}#bar button[data-y="3"].on{background:var(--y3);color:#fff}
-nav button.on,.btn{background:var(--c);color:#fff}
-.btn{padding:10px;border:0;border-radius:8px;font:inherit;cursor:pointer;width:100%;margin-top:6px}.btn:disabled{opacity:.5}
-.box{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;border-top:4px solid var(--c)}
-input,select{width:100%;padding:10px;font:inherit;border:1px solid #8886;border-radius:8px;background:var(--card);color:var(--tx);margin:3px 0}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#id{font-size:26px;text-align:center}
-.res{border-radius:12px;padding:14px;margin-top:8px;color:#fff;font-size:18px;background:var(--c)}
-.res.warn{background:#b91c1c}.res.dup{background:#6b7280}
-.fee{display:inline-block;padding:3px 10px;border-radius:20px;font-size:14px;background:#fff;border:1px solid #8884}
-.fee.ok{color:#15803d}.fee.bad{color:#b91c1c}
-.mini{border:0;border-radius:6px;background:#2563eb;color:#fff;padding:4px 8px;margin-right:4px;font:inherit;font-size:13px;cursor:pointer}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #8883;border-radius:6px;flex-wrap:wrap}
-.tag{background:#b91c1c;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
-a.wa{background:#25d366;color:#fff;padding:5px 10px;border-radius:8px;text-decoration:none}
-.hide{display:none}small{opacity:.75}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f172a;font-family:Tahoma,Arial,sans-serif;color:#0f172a}
+.card{width:100%;max-width:440px;background:#fff;border-radius:20px;padding:32px 28px;text-align:center;box-shadow:0 24px 60px rgba(2,6,23,.45)}
+h1{font-size:22px;margin:0 0 6px}
+p{margin:0 0 24px;color:#64748b;font-size:14px;line-height:1.6}
+a{display:block;text-decoration:none;font-size:16px;font-weight:600;padding:15px;border-radius:14px;margin-bottom:12px}
+.p{background:#1d4ed8;color:#fff}
+.s{background:#fff;color:#0f766e;border:1.5px solid #99f6e4}
+small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
+.f{margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;line-height:1.7}
 </style>
 </head>
-<body data-y="1">
-<main>
-<h2>🎓 نظام حضور الطلاب</h2>
-<div id="bar"><button data-y="1">السنة الأولى</button><button data-y="2">السنة التانية</button><button data-y="3">السنة التالتة</button></div>
-<nav id="nav">
-  <button data-t="in">✔ حضور</button><button data-t="st">💰 الطلاب</button><button data-t="ad">➕ طالب</button>
-  <button data-t="gr">📝 درجات</button><button data-t="ab">🚫 غياب</button><button data-t="pa">👪 ولي أمر</button>
-</nav>
-<div class="box" id="pinBox"><input id="pin" type="password" placeholder="كلمة سر الإدارة" autocomplete="off"></div>
-
-<section id="in">
-  <div class="box"><input id="id" inputmode="numeric" placeholder="ID الطالب ثم Enter" autofocus><div id="out"></div></div>
-  <div class="box"><b>آخر التسجيلات</b><div id="recent"></div></div>
-</section>
-
-<section id="st" class="hide"><div class="box"><input id="q" placeholder="بحث بالاسم أو الـ ID"><div id="stOut"></div></div></section>
-
-<section id="ad" class="hide"><div class="box">
-  <p id="nx"></p>
-  <input id="an" placeholder="الاسم الثلاثي"><input id="ap" inputmode="tel" placeholder="رقم ولي الأمر">
-  <label><input type="checkbox" id="apd" style="width:auto"> دفع مصروفات الشهر الحالي</label>
-  <button class="btn" id="addb">إضافة الطالب</button><p id="am"></p>
-</div></section>
-
-<section id="gr" class="hide">
-  <div class="box">
-    <div id="chips" style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"></div>
-    <div class="g"><input id="eno" type="number" placeholder="رقم الاختبار"><select id="etype"><option>امتحان</option><option>كويز</option><option>واجب</option></select>
-    <input id="edate" type="date"><input id="emax" type="number" placeholder="الدرجة العظمى"></div>
-    <div class="g"><input id="gid" inputmode="numeric" placeholder="ID الطالب"><input id="gsc" type="number" step="0.25" placeholder="الدرجة ثم Enter"></div>
-    <div id="glog"></div>
-  </div>
-  <div class="box"><button class="btn" id="resb">عرض النتائج + إرسال واتساب (للاختبار المحدد)</button><div id="res"></div></div>
-</section>
-
-<section id="ab" class="hide">
-  <div class="box"><input type="date" id="date"><button class="btn" id="load">عرض الغائبين</button></div>
-  <div class="box" id="abOut">—</div>
-</section>
-
-<section id="pa" class="hide"><div class="box">
-  <input id="pid" inputmode="numeric" placeholder="ID الطالب"><input id="pph" inputmode="tel" placeholder="رقم ولي الأمر">
-  <button class="btn" id="go">استعلام</button></div><div id="paOut"></div></section>
+<body>
+<main class="card">
+<h1>🎓 نظام حضور الطلاب</h1>
+<p>تم نقل النظام إلى مكانه الجديد.<br>اختار البوابة اللي تخصك.</p>
+<a class="p" href="https://script.google.com/macros/s/AKfycbzU7LJrYi8upxudpZv9RfiP1rRqaExRTgkM8eMZEc-xe2X7ai77nnIu4QPSGgRGucK7/exec">لوحة الإدارة<small>للمعلم وإدارة السنتر</small></a>
+<a class="s" href="https://script.google.com/macros/s/AKfycbzU7LJrYi8upxudpZv9RfiP1rRqaExRTgkM8eMZEc-xe2X7ai77nnIu4QPSGgRGucK7/exec?page=parent">بوابة ولي الأمر<small>الحضور والدرجات والمصروفات</small></a>
+<div class="f">لو معاك لينك خاص لابنك، افتحه مباشرة.</div>
 </main>
-
-<script>
-const API = 'https://script.google.com/macros/s/AKfycbzU7LJrYi8upxudpZv9RfiP1rRqaExRTgkM8eMZEc-xe2X7ai77nnIu4QPSGgRGucK7/exec';
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let Y = localStorage.getItem('Y') || '1', T = 'in';
-const pin = () => $('pin').value;
-// كل طلب بيبعت السنة وكلمة السر تلقائياً
-const call = q => fetch(API + '?' + new URLSearchParams({y: Y, pin: pin(), ...q})).then(r => r.json()).catch(() => ({status: 'error', msg: 'تعذر الاتصال بالخادم'}));
-const COL = ['#fde2e2', '#fff0c2', '#d9f2d9', '#d6e9ff', '#ead9ff', '#ffe0cc'];
-const wa = p => p.startsWith('0') ? '20' + p.slice(1) : p;
-const waLink = (p, m) => p ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wa(p)}?text=${encodeURIComponent(m)}">واتساب</a>` : '<small>لا رقم</small>';
-const today = () => new Date().toLocaleDateString('en-CA');
-$('pin').value = localStorage.getItem('pin') || '';
-$('pin').onchange = () => localStorage.setItem('pin', pin());
-$('date').value = $('edate').value = today();
-
-function beep() {
-  const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
-  o.type = 'square'; o.frequency.value = 330; o.connect(g); g.connect(c.destination);
-  g.gain.setValueAtTime(.2, c.currentTime); o.start(); o.stop(c.currentTime + .5);
-}
-const fa = (s, p) => `<span id="${p}${s.id}"><span class="fee ${s.owed ? 'bad' : 'ok'}">💰 ${esc(s.fees)}</span>` +
-  (s.owed ? `<button class="mini" onclick="pay('${s.id}',1,'${p}')">دفع شهر</button>` + (s.owed > 1 ? `<button class="mini" onclick="pay('${s.id}','all','${p}')">سدّد الكل</button>` : '') : '') + '</span>';
-async function pay(id, n, p) {
-  const r = await call({a: 'pay', id, n});
-  if (r.status !== 'ok') { alert(r.msg || 'فشل التسجيل'); return; }
-  $(p + id).outerHTML = fa(r.student, p);
-}
-
-// السنة والتبويبات
-function setYear(y) {
-  Y = y; localStorage.setItem('Y', y); document.body.dataset.y = y;
-  document.querySelectorAll('#bar button').forEach(b => b.classList.toggle('on', b.dataset.y === y));
-  ['out', 'recent', 'glog', 'res', 'stOut', 'am'].forEach(x => $(x).innerHTML = ''); $('abOut').textContent = '—'; $('eno').value = '';
-  tab(T);
-}
-function tab(t) {
-  T = t;
-  ['in', 'st', 'ad', 'gr', 'ab', 'pa'].forEach(x => $(x).classList.toggle('hide', x !== t));
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  $('bar').classList.toggle('hide', t === 'pa');
-  if (t === 'st') loadSt(); if (t === 'ad') nid(); if (t === 'gr') loadEx();
-}
-document.querySelectorAll('#nav button').forEach(b => b.onclick = () => tab(b.dataset.t));
-document.querySelectorAll('#bar button').forEach(b => b.onclick = () => setYear(b.dataset.y));
-if (location.hash === '#parent') { ['nav', 'bar', 'pinBox'].forEach(x => $(x).classList.add('hide')); tab('pa'); $('bar').classList.add('hide'); }
-else setYear(Y);
-
-// تسجيل الحضور
-$('id').addEventListener('keydown', async e => {
-  if (e.key !== 'Enter') return;
-  const id = $('id').value.trim(); if (!id) return;
-  $('id').value = ''; $('out').innerHTML = '<div class="res dup">جاري التسجيل...</div>';
-  const r = await call({a: 'checkin', id});
-  const w = m => { beep(); $('out').innerHTML = `<div class="res warn">⚠️ ${m}</div>`; };
-  if (r.status === 'error') return w(esc(r.msg));
-  if (r.status === 'unknown') return w(`الكود ${esc(id)} غير مسجل`);
-  const s = r.student;
-  if (r.status === 'wrong') return w(`<b>${esc(s.name)}</b> من ${esc(s.year)} — غيّر السنة من الأعلى`);
-  const dup = r.status === 'dup';
-  $('out').innerHTML = `<div class="res ${dup ? 'dup' : ''}"><b>${dup ? '⚠️ مسجل بالفعل' : '✅'} ${esc(s.name)}</b><br>${esc(s.year)} · ID ${esc(s.id)} · ${dup ? 'الساعة' : 'حاضر'} ${esc(r.time)}<br><br>${fa(s, 'c_')}</div>`;
-  if (!dup) {
-    $('recent').insertAdjacentHTML('afterbegin', `<div class="row"><span>${esc(s.name)}</span><small>${esc(r.time)}</small></div>`);
-    if ($('recent').children.length > 10) $('recent').lastChild.remove();
-  }
-  $('id').focus();
-});
-
-// قائمة الطلاب
-let ST = [];
-async function loadSt() {
-  $('stOut').textContent = 'جاري التحميل...';
-  const r = await call({a: 'students'});
-  if (r.status !== 'ok') { $('stOut').textContent = '⚠️ ' + r.msg; return; }
-  ST = r.list; drawSt();
-}
-function drawSt() {
-  const q = $('q').value.trim();
-  $('stOut').innerHTML = ST.filter(s => !q || s.id.includes(q) || s.name.includes(q)).map(s =>
-    `<div class="row"><span><b>${esc(s.name)}</b><br><small>${s.id} · منذ ${esc(s.reg)}<br>📝 ${s.exams}/${s.examsTotal} اختبار · ✔ ${s.att}/${s.sessions} حصة</small></span>${fa(s, 'l_')}</div>`).join('') || 'لا يوجد طلاب';
-}
-$('q').oninput = drawSt;
-
-// إضافة طالب (مع منع الضغط المزدوج)
-async function nid() {
-  const r = await call({a: 'nextId'});
-  $('nx').textContent = r.status === 'ok' ? `آخر ID: ${r.last || 'لا يوجد'} ← الجديد: ${r.next}` : '⚠️ ' + r.msg;
-}
-$('addb').onclick = async () => {
-  const b = $('addb'); if (b.disabled) return; b.disabled = true;
-  const r = await call({a: 'addStudent', name: $('an').value, phone: $('ap').value, paid: $('apd').checked ? 1 : 0});
-  $('am').textContent = r.status === 'ok' ? `✅ تمت إضافة ${r.name} بالـ ID ${r.id}` : '⚠️ ' + r.msg;
-  if (r.status === 'ok') { $('an').value = $('ap').value = ''; nid(); }
-  b.disabled = false;
-};
-
-// الدرجات
-let EX = [];
-async function loadEx() {
-  const r = await call({a: 'examList'}); if (r.status !== 'ok') return;
-  EX = r.list;
-  $('chips').innerHTML = EX.map(e => `<button class="chip" style="background:${COL[e.no % 6]};color:#222" onclick="pickEx(${e.no})">${esc(e.type)} ${e.no} <small>(${e.n})</small></button>`).join('');
-  if (!$('eno').value) $('eno').value = EX.length ? Math.max(...EX.map(e => e.no)) + 1 : 1;
-}
-function pickEx(no) { const e = EX.find(x => x.no === no); $('eno').value = no; $('etype').value = e.type; $('edate').value = e.date; $('emax').value = e.max; }
-$('gid').addEventListener('keydown', e => { if (e.key === 'Enter') $('gsc').focus(); });
-let busy = false;
-$('gsc').addEventListener('keydown', async e => {
-  if (e.key !== 'Enter' || busy) return;
-  const id = $('gid').value.trim(), sc = $('gsc').value; if (!id || sc === '') return;
-  busy = true;
-  const r = await call({a: 'saveGrade', id, score: sc, no: $('eno').value, type: $('etype').value, date: $('edate').value, max: $('emax').value});
-  const c = COL[$('eno').value % 6];
-  if (r.status === 'ok') $('glog').insertAdjacentHTML('afterbegin', `<div class="row" style="background:${c};color:#222"><span>${esc(r.name)} <small>${esc(id)}</small></span><b>${esc(sc)}/${esc($('emax').value)} · ${r.pct}%${r.updated ? ' (تعديل)' : ''}</b></div>`);
-  else { beep(); $('glog').insertAdjacentHTML('afterbegin', `<div class="row"><span class="tag">⚠️ ${esc(r.msg)}</span><small>${esc(id)}</small></div>`); }
-  $('gid').value = $('gsc').value = ''; $('gid').focus(); busy = false;
-});
-$('resb').onclick = async () => {
-  const r = await call({a: 'examResults', no: $('eno').value});
-  if (r.status !== 'ok') { $('res').textContent = '⚠️ ' + r.msg; return; }
-  const e = r.exam, c = COL[e.no % 6];
-  $('res').innerHTML = `<p><b>${esc(e.type)} ${e.no}</b> · ${esc(e.date)} · من ${e.max} · حضر ${r.rows.filter(x => x.score !== null).length}/${r.rows.length}</p>` +
-    r.rows.map(s => {
-      const m = `نتيجة الطالب/ة ${s.name} في ${e.type} رقم ${e.no} بتاريخ ${e.date}: ${s.score} من ${e.max} (${s.pct}%)`;
-      return `<div class="row" style="background:${c};color:#222"><span>${esc(s.name)}</span>` + (s.score === null ? '<small>لم يحضر</small>' : `<b>${s.score}/${e.max} · ${s.pct}%</b>${waLink(s.phone, m)}`) + '</div>';
-    }).join('');
-};
-
-// الغياب
-$('load').onclick = async () => {
-  $('abOut').textContent = 'جاري التحميل...';
-  const r = await call({a: 'absent', date: $('date').value});
-  if (r.status === 'error') { $('abOut').textContent = '⚠️ ' + r.msg; return; }
-  if (!r.held) { $('abOut').textContent = 'لا يوجد تسجيل حضور في هذا التاريخ.'; return; }
-  $('abOut').innerHTML = `<p>غياب: <b>${r.absent.length}</b> من ${r.total}</p>` + r.absent.map(s => {
-    const m = `ولي أمر الطالب/ة ${s.name} (${s.year})، نفيدكم بأن الطالب تغيّب عن الحصة بتاريخ ${r.date}.`;
-    return `<div class="row"><span>${esc(s.name)} <small>${esc(s.id)}</small> ${s.twice ? '<span class="tag">غياب متتالي</span>' : ''}</span>${waLink(s.phone, m)}</div>`;
-  }).join('');
-};
-
-// بوابة ولي الأمر
-$('go').onclick = async () => {
-  $('paOut').innerHTML = '<div class="box">جاري الاستعلام...</div>';
-  const r = await call({a: 'portal', id: $('pid').value, phone: $('pph').value});
-  if (r.status !== 'ok') { $('paOut').innerHTML = '<div class="box">❌ البيانات غير صحيحة</div>'; return; }
-  const ds = a => a.length ? a.map(esc).join('، ') : 'لا يوجد';
-  $('paOut').innerHTML = `<div class="box"><h3>${esc(r.name)} <small>${esc(r.year)}</small></h3>
-    <p><span class="fee ${r.owed ? 'bad' : 'ok'}">💰 ${esc(r.fees)}</span></p>
-    <p>الحضور: <b>${r.present.length}</b> من ${r.sessions} حصة<br>أيام الغياب: ${ds(r.absent)}</p>
-    <p>الاختبارات: حضر <b>${r.exams}</b> من ${r.examsTotal}</p></div>
-    <div class="box"><b>آخر الدرجات</b>${r.grades.map(g => `<div class="row" style="background:${COL[g.no % 6]};color:#222"><span>${esc(g.type)} ${g.no} <small>${esc(g.date)}</small></span><b>${g.score}/${g.max} · ${Math.round(g.score / g.max * 1000) / 10}%</b></div>`).join('') || '<p>لا توجد درجات</p>'}
-    ${r.avg !== null ? `<p>المتوسط العام: <b>${r.avg}%</b></p>` : ''}</div>`;
-};
-</script>
 </body>
 </html>
